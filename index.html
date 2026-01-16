@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QFD House of Quality - 품질기능전개</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <h1>QFD House of Quality</h1>
+            <p>품질기능전개 (Quality Function Deployment)</p>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container">
+        <!-- Project Info Section -->
+        <section class="section project-info">
+            <h2>프로젝트 정보</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="project-name">프로젝트명</label>
+                    <input type="text" id="project-name" placeholder="예: 신규 전동공구 개발">
+                </div>
+                <div class="form-group">
+                    <label for="project-date">작성일</label>
+                    <input type="date" id="project-date">
+                </div>
+                <div class="form-group">
+                    <label for="project-author">작성자</label>
+                    <input type="text" id="project-author" placeholder="작성자명">
+                </div>
+                <div class="form-group">
+                    <label for="project-version">버전</label>
+                    <input type="text" id="project-version" placeholder="v1.0">
+                </div>
+            </div>
+        </section>
+
+        <!-- Input Section -->
+        <section class="section">
+            <h2>1. 고객 요구사항 (Voice of Customer)</h2>
+            <p class="section-desc">고객이 제품에 기대하는 요구사항을 입력하고 중요도를 설정하세요.</p>
+
+            <div class="input-area">
+                <table class="input-table" id="voc-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;">No.</th>
+                            <th>고객 요구사항 (What)</th>
+                            <th style="width: 120px;">중요도 (1-5)</th>
+                            <th style="width: 60px;">삭제</th>
+                        </tr>
+                    </thead>
+                    <tbody id="voc-tbody">
+                        <tr data-index="0">
+                            <td>1</td>
+                            <td><input type="text" class="voc-input" placeholder="예: 가볍고 휴대하기 편해야 함"></td>
+                            <td>
+                                <select class="importance-select">
+                                    <option value="1">1 - 낮음</option>
+                                    <option value="2">2</option>
+                                    <option value="3" selected>3 - 보통</option>
+                                    <option value="4">4</option>
+                                    <option value="5">5 - 높음</option>
+                                </select>
+                            </td>
+                            <td><button class="btn-remove" onclick="removeVocRow(this)">✕</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <button class="btn-add" onclick="addVocRow()">+ 요구사항 추가</button>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>2. 기술 특성 (Technical Requirements)</h2>
+            <p class="section-desc">고객 요구사항을 충족시키기 위한 기술적 특성을 정의하세요.</p>
+
+            <div class="input-area">
+                <table class="input-table" id="tech-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;">No.</th>
+                            <th>기술 특성 (How)</th>
+                            <th style="width: 100px;">단위</th>
+                            <th style="width: 100px;">목표값</th>
+                            <th style="width: 100px;">개선방향</th>
+                            <th style="width: 60px;">삭제</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tech-tbody">
+                        <tr data-index="0">
+                            <td>1</td>
+                            <td><input type="text" class="tech-input" placeholder="예: 제품 무게"></td>
+                            <td><input type="text" class="unit-input" placeholder="kg"></td>
+                            <td><input type="text" class="target-input" placeholder="< 2.0"></td>
+                            <td>
+                                <select class="direction-select">
+                                    <option value="↑">↑ 높을수록</option>
+                                    <option value="↓" selected>↓ 낮을수록</option>
+                                    <option value="○">○ 목표값</option>
+                                </select>
+                            </td>
+                            <td><button class="btn-remove" onclick="removeTechRow(this)">✕</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <button class="btn-add" onclick="addTechRow()">+ 기술 특성 추가</button>
+            </div>
+        </section>
+
+        <!-- Competitor Section -->
+        <section class="section">
+            <h2>3. 경쟁사 비교 (Competitive Analysis)</h2>
+            <p class="section-desc">자사 제품과 경쟁사 제품의 성능을 비교하세요. 경쟁사를 추가하거나 삭제할 수 있습니다.</p>
+
+            <div class="competitor-setup" id="competitor-setup">
+                <div class="competitor-item our-company">
+                    <label>자사:</label>
+                    <input type="text" class="competitor-name" data-id="ours" placeholder="자사명" value="자사" oninput="onCompetitorNameChange()">
+                </div>
+                <div class="competitor-list" id="competitor-list">
+                    <div class="competitor-item" data-id="comp_0">
+                        <label>경쟁사 1:</label>
+                        <input type="text" class="competitor-name" data-id="comp_0" placeholder="경쟁사명" value="경쟁사 A" oninput="onCompetitorNameChange()">
+                        <button class="btn-remove-comp" onclick="removeCompetitor('comp_0')">✕</button>
+                    </div>
+                </div>
+                <button class="btn-add-comp" onclick="addCompetitor()">+ 경쟁사 추가</button>
+            </div>
+        </section>
+
+        <!-- Generate Button -->
+        <div class="action-buttons">
+            <button class="btn-primary" onclick="generateHoQ()">House of Quality 생성</button>
+            <button class="btn-secondary" onclick="loadSampleData()">샘플 데이터 로드</button>
+            <button class="btn-secondary" onclick="clearAll()">초기화</button>
+        </div>
+
+        <!-- House of Quality Section -->
+        <section class="section hoq-section" id="hoq-section" style="display: none;">
+            <h2>House of Quality 매트릭스</h2>
+            <p class="section-desc">각 셀을 클릭하여 관계 및 점수를 입력하세요.</p>
+
+            <div class="hoq-container" id="hoq-container">
+                <!-- HoQ will be generated here -->
+            </div>
+
+            <div class="legend">
+                <h4>관계 기호 범례</h4>
+                <div class="legend-items">
+                    <span class="legend-item"><span class="symbol strong">●</span> 강한 관계 (9점)</span>
+                    <span class="legend-item"><span class="symbol medium">○</span> 보통 관계 (3점)</span>
+                    <span class="legend-item"><span class="symbol weak">△</span> 약한 관계 (1점)</span>
+                    <span class="legend-item"><span class="symbol none">　</span> 관계 없음 (0점)</span>
+                </div>
+                <h4 style="margin-top: 15px;">상관관계 기호 (지붕)</h4>
+                <div class="legend-items">
+                    <span class="legend-item"><span class="symbol roof-strong-pos">++</span> 강한 양의 상관</span>
+                    <span class="legend-item"><span class="symbol roof-pos">+</span> 양의 상관</span>
+                    <span class="legend-item"><span class="symbol roof-neg">-</span> 음의 상관</span>
+                    <span class="legend-item"><span class="symbol roof-strong-neg">--</span> 강한 음의 상관</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section class="section results-section" id="results-section" style="display: none;">
+            <h2>분석 결과</h2>
+
+            <div class="results-grid">
+                <div class="result-card">
+                    <h3>기술 특성 우선순위</h3>
+                    <div id="priority-chart" class="chart-container"></div>
+                    <table class="result-table" id="priority-table">
+                        <thead>
+                            <tr>
+                                <th>순위</th>
+                                <th>기술 특성</th>
+                                <th>절대 중요도</th>
+                                <th>상대 중요도 (%)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="priority-tbody"></tbody>
+                    </table>
+                </div>
+
+                <div class="result-card">
+                    <h3>경쟁 분석 요약</h3>
+                    <div id="competition-summary"></div>
+                </div>
+            </div>
+
+            <!-- Export Buttons -->
+            <div class="export-buttons">
+                <button class="btn-export excel" onclick="exportToExcel()">
+                    <span class="icon">📊</span> Excel로 내보내기
+                </button>
+                <button class="btn-export html" onclick="exportToHTML()">
+                    <span class="icon">📄</span> HTML 보고서
+                </button>
+                <button class="btn-export image" onclick="exportToImage()">
+                    <span class="icon">🖼️</span> 이미지로 저장
+                </button>
+                <button class="btn-export print" onclick="window.print()">
+                    <span class="icon">🖨️</span> 인쇄
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Relationship Modal -->
+    <div class="modal" id="relationship-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>관계 설정</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="modal-description"></p>
+                <div class="relationship-options">
+                    <button class="rel-option" data-value="9" onclick="setRelationship(9)">
+                        <span class="symbol">●</span>
+                        <span>강함 (9)</span>
+                    </button>
+                    <button class="rel-option" data-value="3" onclick="setRelationship(3)">
+                        <span class="symbol">○</span>
+                        <span>보통 (3)</span>
+                    </button>
+                    <button class="rel-option" data-value="1" onclick="setRelationship(1)">
+                        <span class="symbol">△</span>
+                        <span>약함 (1)</span>
+                    </button>
+                    <button class="rel-option" data-value="0" onclick="setRelationship(0)">
+                        <span class="symbol">　</span>
+                        <span>없음 (0)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Roof Modal -->
+    <div class="modal" id="roof-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>상관관계 설정</h3>
+                <button class="modal-close" onclick="closeRoofModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="roof-modal-description"></p>
+                <div class="relationship-options roof-options">
+                    <button class="rel-option" data-value="++" onclick="setRoofCorrelation('++')">
+                        <span class="symbol">++</span>
+                        <span>강한 양의 상관</span>
+                    </button>
+                    <button class="rel-option" data-value="+" onclick="setRoofCorrelation('+')">
+                        <span class="symbol">+</span>
+                        <span>양의 상관</span>
+                    </button>
+                    <button class="rel-option" data-value="" onclick="setRoofCorrelation('')">
+                        <span class="symbol">　</span>
+                        <span>상관 없음</span>
+                    </button>
+                    <button class="rel-option" data-value="-" onclick="setRoofCorrelation('-')">
+                        <span class="symbol">-</span>
+                        <span>음의 상관</span>
+                    </button>
+                    <button class="rel-option" data-value="--" onclick="setRoofCorrelation('--')">
+                        <span class="symbol">--</span>
+                        <span>강한 음의 상관</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Competitive Score Modal -->
+    <div class="modal" id="competitive-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>경쟁 평가</h3>
+                <button class="modal-close" onclick="closeCompetitiveModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="competitive-modal-description"></p>
+                <div class="score-options">
+                    <button class="score-option" onclick="setCompetitiveScore(1)">1</button>
+                    <button class="score-option" onclick="setCompetitiveScore(2)">2</button>
+                    <button class="score-option" onclick="setCompetitiveScore(3)">3</button>
+                    <button class="score-option" onclick="setCompetitiveScore(4)">4</button>
+                    <button class="score-option" onclick="setCompetitiveScore(5)">5</button>
+                </div>
+                <p class="score-hint">1 = 매우 낮음, 5 = 매우 높음</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-spinner"></div>
+        <p>생성 중...</p>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>QFD House of Quality Tool v1.1</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
